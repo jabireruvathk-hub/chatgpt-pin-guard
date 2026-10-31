@@ -1,0 +1,17 @@
+# User-local state and development output
+**/pin.config
+**/theme.config
+**/settings.config
+**/target.sid
+**/managed.install
+**/service.log
+**/installation-result.txt
+**/installation-checks.txt
+*.tmp
+*.log
+*.pdb
+*.exe
+*.zip
+build/
+work/
+.vs/
