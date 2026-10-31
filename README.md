@@ -6,7 +6,7 @@
 
 A lightweight, local PIN guard for the ChatGPT Windows app. Minimize ChatGPT to lock it, unlock with your PIN, and keep the guard quietly in the system tray. Includes automatic timeouts, Light/Dark/System themes, and an optional close-on-forced-exit feature.
 
-**[Download the beta](https://github.com/jabireruvathk-hub/chatgpt-pin-guard/releases/latest)** · [Quick start](#quick-start) · [Build from source](#build-from-source) · [Known limits](#known-limits)
+**[Download the beta](https://github.com/jabireruvathk-hub/chatgpt-pin-guard/releases/tag/v10.0.0-beta.1)** · [Quick start](#quick-start) · [Build from source](#build-from-source) · [Known limits](#known-limits)
 
 > A casual-access privacy tool, not a security boundary against someone sharing your Windows account. Separate Windows accounts provide stronger isolation. This independent project is not affiliated with OpenAI.
 
@@ -110,3 +110,5 @@ Useful contributions include ChatGPT tray compatibility testing, accessibility a
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
