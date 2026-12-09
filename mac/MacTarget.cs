@@ -42,7 +42,7 @@ sealed class MacTarget : IDisposable {
   Reset();AppPath=path;bundleId=id;
  }
  IntPtr Running(){if(bundleId.Length==0)return IntPtr.Zero;var apps=Msg(objc_getClass("NSRunningApplication"),"runningApplicationsWithBundleIdentifier:",S(bundleId));var count=(long)Msg(apps,"count");for(long i=0;i<count;i++){var app=Msg(apps,"objectAtIndex:",(IntPtr)i);string path=Text(Msg(Msg(app,"bundleURL"),"path"));if(string.Equals(path,AppPath,StringComparison.Ordinal))return app;}return IntPtr.Zero;}
- static IntPtr Attribute(IntPtr element,string name){var key=CFStringCreateWithCString(IntPtr.Zero,name,0x08000100);try{int error=AXUIElementCopyAttributeValue(element,key,out var value);if(error!=0)throw new InvalidOperationException("macOS refused window access ("+error+"). Check Accessibility permission.");return value;}finally{CFRelease(key);}}
+ static IntPtr Attribute(IntPtr element,string name){var key=CFStringCreateWithCString(IntPtr.Zero,name,0x08000100);try{int error=AXUIElementCopyAttributeValue(element,key,out var value);if(error!=0||value==IntPtr.Zero)throw new InvalidOperationException("macOS refused window access ("+error+"). Check Accessibility permission.");return value;}finally{CFRelease(key);}}
  static string StringAttribute(IntPtr element,string name){var value=Attribute(element,name);try{var bytes=new byte[512];return CFStringGetCString(value,bytes,bytes.Length,0x08000100)?Encoding.UTF8.GetString(bytes).TrimEnd('\0'):"";}finally{CFRelease(value);}}
  static bool BoolAttribute(IntPtr element,string name){var value=Attribute(element,name);try{return CFBooleanGetValue(value);}finally{CFRelease(value);}}
  List<IntPtr> StandardWindows(int pid){var app=AXUIElementCreateApplication(pid);try{AXUIElementSetMessagingTimeout(app,.3f);var array=Attribute(app,"AXWindows");try{var windows=new List<IntPtr>();for(nint i=0;i<CFArrayGetCount(array);i++){var w=CFArrayGetValueAtIndex(array,i);if(StringAttribute(w,"AXSubrole")=="AXStandardWindow")windows.Add(CFRetain(w));}return windows;}finally{CFRelease(array);}}finally{CFRelease(app);}}
@@ -50,7 +50,7 @@ sealed class MacTarget : IDisposable {
   if(!Trusted)throw new InvalidOperationException("Protection needs Accessibility permission. Open macOS settings below, enable Desktop Privacy, then restart it if required.");
   var app=Running();if(app==IntPtr.Zero){Reset();return(new(),false);}int pid=(int)Msg(app,"processIdentifier");if(pid!=trackedPid){Reset();trackedPid=pid;}
   bool visible=Msg(app,"isHidden")==IntPtr.Zero,front=Msg(app,"isActive")!=IntPtr.Zero;var native=StandardWindows(pid);var snapshots=new List<AppWindow>();var seen=new HashSet<IntPtr>();
-  try{foreach(var window in native){var known=tracked.Find(x=>CFEqual(x.Element,window));if(known.Element==IntPtr.Zero){known=(CFRetain(window),(IntPtr)++nextId);tracked.Add(known);}seen.Add(known.Id);snapshots.Add(new AppWindow(known.Id,(uint)pid,visible,BoolAttribute(window,"AXMinimized")));}
+  try{foreach(var window in native){var known=tracked.Find(x=>CFEqual(x.Element,window));if(known.Element==IntPtr.Zero){known=(CFRetain(window),(IntPtr)(++nextId));tracked.Add(known);}seen.Add(known.Id);snapshots.Add(new AppWindow(known.Id,(uint)pid,visible,BoolAttribute(window,"AXMinimized")));}
    foreach(var old in tracked.ToArray())if(!seen.Contains(old.Id)){CFRelease(old.Element);tracked.Remove(old);}
    return(snapshots,front);
   }finally{foreach(var window in native)CFRelease(window);}
@@ -64,3 +64,4 @@ sealed class MacTarget : IDisposable {
  void Reset(){foreach(var item in tracked)CFRelease(item.Element);tracked.Clear();trackedPid=0;}
  public void Dispose()=>Reset();
 }
+
