@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>DesktopPrivacy</AssemblyName><Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings><Version>0.1.0</Version>
+    <PublishTrimmed>false</PublishTrimmed><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;MacTarget.cs;shared/*.cs" />
+    <EmbeddedResource Include="icon.png" LogicalName="DesktopPrivacy.icon.png" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+</Project>

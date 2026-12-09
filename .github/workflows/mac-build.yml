@@ -1,0 +1,41 @@
+name: Mac beta build
+on:
+  push:
+    branches: [macos-beta]
+    paths: ['mac/**', '.github/workflows/mac-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test shared code on macOS
+        run: dotnet run --project mac/tests/CoreTests.csproj -c Release
+      - name: Build app and native authentication helper
+        run: bash mac/build-mac.sh ${{ matrix.rid }}
+      - name: Probe native APIs without targeting ChatGPT
+        run: |
+          host=$(uname -m)
+          if [[ "$host" == arm64 && "${{ matrix.rid }}" == osx-arm64 ]] || [[ "$host" == x86_64 && "${{ matrix.rid }}" == osx-x64 ]]; then
+            "mac/dist/${{ matrix.rid }}/Desktop Privacy.app/Contents/MacOS/DesktopPrivacy" --native-probe
+          else
+            echo "Native probe skipped for cross-compiled architecture"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DesktopPrivacy-mac-${{ matrix.rid }}-beta
+          path: |
+            mac/dist/${{ matrix.rid }}/*.zip
+            mac/dist/${{ matrix.rid }}/SHA256SUMS.txt
+            mac/dist/${{ matrix.rid }}/README.md
+          retention-days: 30
