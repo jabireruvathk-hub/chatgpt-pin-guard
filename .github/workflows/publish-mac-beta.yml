@@ -1,0 +1,39 @@
+name: Publish existing Mac beta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-mac-beta.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish verified Mac build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view 48290066451 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 48290066451 --json headSha --jq .headSha)" = 2028fd4312a1c2571badbd31e151ff01bcab158c
+          mkdir -p stage
+          for rid in osx-arm64 osx-x64; do
+            gh run download 48290066451 -n "DesktopPrivacy-mac-$rid-beta" -D "download/$rid"
+            file="DesktopPrivacy-mac-$rid-beta.zip"
+            expected=$(awk 'NR==1{print $1}' "download/$rid/SHA256SUMS.txt")
+            actual=$(sha256sum "download/$rid/$file" | awk '{print $1}')
+            test "$expected" = "$actual"
+            cp "download/$rid/$file" "stage/$file"
+          done
+          (cd stage && sha256sum *.zip > SHA256SUMS.txt)
+          gh release create mac-v0.1.0-beta.1 stage/*.zip stage/SHA256SUMS.txt \
+            --target 2028fd4312a1c2571badbd31e151ff01bcab158c \
+            --prerelease --latest=false \
+            --title "Desktop Privacy for Mac v0.1.0 beta" \
+            --notes-file MAC_INSTALL.md
