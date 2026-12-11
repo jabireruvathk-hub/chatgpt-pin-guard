@@ -1,5 +1,12 @@
 # Desktop Privacy · ChatGPT PIN Guard for Windows
 
+## Mac version — experimental beta
+
+[Download for Mac](https://github.com/jabireruvathk-hub/chatgpt-pin-guard/releases/tag/mac-v0.1.0-beta.1) · [Free installation instructions](MAC_INSTALL.md) · [Mac source](mac/)
+
+Separate Apple Silicon and Intel builds are available. Mac compilation and shared-code checks passed; live ChatGPT locking, Accessibility and device authentication still need testing on your Mac. These builds are not notarized. The Windows version is documented below.
+
+
 **Keep your ChatGPT desktop session private without closing the app.**
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-174E40) ![C%23](https://img.shields.io/badge/C%23-WinForms-174E40) ![License: MIT](https://img.shields.io/badge/License-MIT-174E40) ![Status](https://img.shields.io/badge/status-beta-8A5A20)
